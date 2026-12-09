@@ -78,15 +78,21 @@
       if (window.__bgModel) {
         scene.children.slice().forEach(function (o) { scene.remove(o); });   // model replaces tunnel, stars, wireframes
         scene.fog = new THREE.Fog(FOG, 2600, 7000);
+        camera.near = 1500; camera.updateProjectionMatrix();   // only the far-away model is drawn: a tight depth range stops stacked ground layers z-fighting
         scene.add(new THREE.HemisphereLight(0xfff6e0, 0x8a9a74, 1.15));
         var sun = new THREE.DirectionalLight(0xffffff, .9); sun.position.set(-1, 2, 1.2); scene.add(sun);
         Promise.all([fetch(window.__bgModel + '.json').then(function (r) { return r.json(); }), fetch(window.__bgModel + '.bin').then(function (r) { return r.arrayBuffer(); })]).then(function (res) {
           var m = res[0], buf = res[1], n = m.verts;
-          var pos = new Uint16Array(buf, 0, n * 3), cl = new Uint8Array(buf, n * 6, n);
-          var ioff = n * 6 + n + m.pad, idx = m.wide ? new Uint32Array(buf, ioff, m.tris * 3) : new Uint16Array(buf, ioff, m.tris * 3);
+          var pos = new Uint16Array(buf, 0, n * 3), cl = new Uint8Array(buf, n * 6, m.rgb ? n * 3 : n);
+          var ioff = n * 6 + (m.rgb ? n * 3 : n) + m.pad, idx = m.wide ? new Uint32Array(buf, ioff, m.tris * 3) : new Uint16Array(buf, ioff, m.tris * 3);
           var ex = m.max[0] - m.min[0], ey = m.max[1] - m.min[1], ez = m.max[2] - m.min[2], k = 5400 / Math.max(ex, ez);
-          var PAL = [[.86, .82, .70], [.34, .62, .26], [.72, .58, .40], [.30, .36, .30]], colA = new Float32Array(n * 3);
-          for (var v = 0; v < n; v++) { var c = PAL[cl[v]] || PAL[0], h = .78 + .3 * pos[v * 3 + 1] / 65535; colA[v * 3] = c[0] * h; colA[v * 3 + 1] = c[1] * h; colA[v * 3 + 2] = c[2] * h; }
+          var PAL = [[.86, .82, .70], [.34, .62, .26], [.72, .58, .40], [.30, .36, .30]], colA = new Float32Array(n * 3), LIN = new Float32Array(256);
+          for (var li = 0; li < 256; li++) LIN[li] = Math.pow(li / 255, 2.2);   // sRGB bytes from the .blend textures -> linear
+          for (var v = 0; v < n; v++) {
+            var h = .85 + .25 * pos[v * 3 + 1] / 65535;
+            if (m.rgb) { colA[v * 3] = LIN[cl[v * 3]] * h; colA[v * 3 + 1] = LIN[cl[v * 3 + 1]] * h; colA[v * 3 + 2] = LIN[cl[v * 3 + 2]] * h; }
+            else { var c = PAL[cl[v]] || PAL[0]; colA[v * 3] = c[0] * h; colA[v * 3 + 1] = c[1] * h; colA[v * 3 + 2] = c[2] * h; }
+          }
           var g = new THREE.BufferGeometry();
           g.setAttribute('position', new THREE.BufferAttribute(pos, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(colA, 3));
           g.setIndex(new THREE.BufferAttribute(idx, 1));
