@@ -22,14 +22,14 @@
        '</div><p class="lens-note"></p></div>'+
      '<div class="lens-side"><div class="lens-tabs" role="tablist"></div><p class="lens-cap"></p>'+
        '<div class="lens-ctl">'+
-         '<div class="seg" role="group" aria-label="View"><button type="button" data-v="heat" aria-pressed="true">Thermal</button><button type="button" data-v="render" aria-pressed="false">Render</button></div>'+
+         '<div class="seg" role="group" aria-label="View"><button type="button" data-v="render" aria-pressed="true">Render</button><button type="button" data-v="heat" aria-pressed="false">Thermal</button></div>'+
          '<label>Lens size<input id="lr" type="range" min="12" max="48" value="30"></label>'+
          '<button type="button" id="lf" class="pill">Reveal full scene</button>'+
        '</div></div></div>';
 
     var st=$('#ls'),tabs=$('.lens-tabs',root),cap=$('.lens-cap',root),note=$('.lens-note',root),tag=$('.lens-tag',st),
         CB=$('canvas.b',st),CA=$('canvas.a',st),busy=$('.lens-busy',st),legend=$('.lens-legend b',st);
-    var pos={x:.5,y:.5},rad=.30,full=false,mode='heat',auto=!reduce,reqId=0,cur=null;
+    var pos={x:.5,y:.5},rad=.30,full=false,mode='render',auto=!reduce,reqId=0,cur=null;
 
     // ---------- thermal image from the render's pixels ----------
     var AW=600,cache={};
@@ -98,6 +98,9 @@
     $('.seg',root).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
       [].forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',x===b)});mode=b.dataset.v;paint()});
     addEventListener('resize',size);
+    // the card can be display:none (3D world) when this runs, so the radius measured 0: re-measure whenever the stage gets a size
+    if('ResizeObserver' in window)new ResizeObserver(function(){size();place()}).observe(st);
+    size();place();
 
     // gentle idle sweep until the first touch
     var t=0,vis=false;

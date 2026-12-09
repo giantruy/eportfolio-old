@@ -77,8 +77,8 @@
       var city = null, CITY_D = 4600, last = { z: 0, x: 0 }, ptx = 0, pty = 0, pcx = 0, pcy = 0;
       if (window.__bgModel) {
         scene.children.slice().forEach(function (o) { scene.remove(o); });   // model replaces tunnel, stars, wireframes
-        scene.fog = new THREE.Fog(FOG, 2600, 7000);
-        camera.near = 1500; camera.updateProjectionMatrix();   // only the far-away model is drawn: a tight depth range stops stacked ground layers z-fighting
+        scene.fog = new THREE.Fog(0xd6e4dc, 3400, 8200);   // haze toward the sky colour at the horizon
+        camera.near = 500; camera.far = 9500; camera.updateProjectionMatrix();   // only the far-away model is drawn: a tight depth range stops stacked ground layers z-fighting
         scene.add(new THREE.HemisphereLight(0xfff6e0, 0x8a9a74, 1.15));
         var sun = new THREE.DirectionalLight(0xffffff, .9); sun.position.set(-1, 2, 1.2); scene.add(sun);
         Promise.all([fetch(window.__bgModel + '.json').then(function (r) { return r.json(); }), fetch(window.__bgModel + '.bin').then(function (r) { return r.arrayBuffer(); })]).then(function (res) {
@@ -101,10 +101,10 @@
           for (var q = 0; q < n; q++) { xs[q] = pos[q * 3] / 65535; zs[q] = pos[q * 3 + 2] / 65535; }
           xs.sort(); zs.sort();
           var x0 = xs[Math.floor(n * .01)], x1 = xs[Math.floor(n * .99)], z0 = zs[Math.floor(n * .01)], z1 = zs[Math.floor(n * .99)];
-          k = 7000 / Math.max((x1 - x0) * ex, (z1 - z0) * ez);
+          k = 4600 / Math.max((x1 - x0) * ex, (z1 - z0) * ez);
           var offx = -(x0 + x1) / 2 * ex * k, offz = -(z0 + z1) / 2 * ez * k;   // (cannot translate a normalised Uint16 attribute: offset on the mesh)   // normalised 0..1 box; scaled on the mesh (cannot scale a normalised Uint16 attribute)
-          var mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false }));
-          mesh.scale.set(ex * k, ey * k * .3, ez * k); mesh.position.set(offx, 0, offz); mesh.frustumCulled = false;
+          var mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+          mesh.scale.set(ex * k, ey * k * .8, ez * k); mesh.position.set(offx, 0, offz); mesh.frustumCulled = false;
           city = new THREE.Group(); city.add(mesh); scene.add(city); place(); if (window.__world && window.__world.kick) window.__world.kick();
         }).catch(function (e) { console.warn('bg model', e); });
       }
@@ -112,9 +112,9 @@
         var f = Math.min(1, last.z / ZMAX), cx = camera.position.x, cz = camera.position.z;
         camera.position.x = last.x + pcx * 70; camera.position.y = -pcy * 45;
         if (!city) return;
-        var d = 3900 - 250 * f;
-        city.position.set(last.x * .5 + pcx * -140, pcy * 100, cz - d);
-        city.rotation.set(Math.PI / 2 + pcy * .05, -.35 + .9 * f, pcx * .04);   // straight top-down; scroll spins it on the map
+        var d = 3700 - 900 * f;   // drift forward through the street as you scroll
+        city.position.set(last.x * .4 + pcx * -160, -430 + pcy * 50, cz - d);
+        city.rotation.set(.1 + pcy * .03, -.2 + .5 * f + pcx * .05, 0);   // low street-level view, slight yaw drift
       }
       function frameNow() { camera.position.z = P - last.z; place(); renderer.render(scene, camera); }
       var pq = 0;
