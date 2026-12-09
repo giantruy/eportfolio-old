@@ -23,13 +23,13 @@
      '<div class="lens-side"><div class="lens-tabs" role="tablist"></div><p class="lens-cap"></p>'+
        '<div class="lens-ctl">'+
          '<div class="seg" role="group" aria-label="View"><button type="button" data-v="render" aria-pressed="true">Render</button><button type="button" data-v="heat" aria-pressed="false">Thermal</button></div>'+
-         '<label>Lens size<input id="lr" type="range" min="12" max="48" value="30"></label>'+
+         '<label>Lens size<input id="lr" type="range" min="12" max="60" value="53"></label>'+
          '<button type="button" id="lf" class="pill">Reveal full scene</button>'+
        '</div></div></div>';
 
     var st=$('#ls'),tabs=$('.lens-tabs',root),cap=$('.lens-cap',root),note=$('.lens-note',root),tag=$('.lens-tag',st),
         CB=$('canvas.b',st),CA=$('canvas.a',st),busy=$('.lens-busy',st),legend=$('.lens-legend b',st);
-    var pos={x:.5,y:.5},rad=.30,full=false,mode='render',auto=!reduce,reqId=0,cur=null;
+    var pos={x:.5,y:.5},rad=.525,full=false,mode='render',auto=!reduce,reqId=0,cur=null;
 
     // ---------- thermal image from the render's pixels ----------
     var AW=600,cache={};

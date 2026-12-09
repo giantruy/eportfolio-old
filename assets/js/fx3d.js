@@ -74,7 +74,7 @@
 
       // optional background city (project page): a tiny clustered mesh from the Blender OBJ, tilted like a
       // diorama and moved at a fraction of the camera speed, plus pointer parallax.
-      var city = null, CITY_D = 4600, last = { z: 0, x: 0 }, ptx = 0, pty = 0, pcx = 0, pcy = 0;
+      var city = null, cmix = null, CITY_D = 4600, last = { z: 0, x: 0 }, ptx = 0, pty = 0, pcx = 0, pcy = 0;
       if (window.__bgModel) {
         scene.children.slice().forEach(function (o) { scene.remove(o); });   // model replaces tunnel, stars, wireframes
         scene.fog = new THREE.Fog(0xd6e4dc, 3400, 8200);   // haze toward the sky colour at the horizon
@@ -93,6 +93,12 @@
             if (m.rgb) { colA[v * 3] = LIN[cl[v * 3]] * h; colA[v * 3 + 1] = LIN[cl[v * 3 + 1]] * h; colA[v * 3 + 2] = LIN[cl[v * 3 + 2]] * h; }
             else { var c = PAL[cl[v]] || PAL[0]; colA[v * 3] = c[0] * h; colA[v * 3 + 1] = c[1] * h; colA[v * 3 + 2] = c[2] * h; }
           }
+          var colE = new Float32Array(colA.length), colG = colA.slice();   // existing city: foliage/ground go dusty
+          for (var ci = 0; ci < n; ci++) {
+            var cr = colA[ci * 3], cg = colA[ci * 3 + 1], cb = colA[ci * 3 + 2], greenish = cg > cr * 1.12 && cg > cb * 1.25, lum = .3 * cr + .59 * cg + .11 * cb;
+            colE[ci * 3] = greenish ? lum * 1.12 + .05 : cr; colE[ci * 3 + 1] = greenish ? lum * .96 + .04 : cg; colE[ci * 3 + 2] = greenish ? lum * .72 + .02 : cb;
+          }
+          cmix = { a: colG, b: colE, cur: -1 };
           var g = new THREE.BufferGeometry();
           g.setAttribute('position', new THREE.BufferAttribute(pos, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(colA, 3));
           g.setIndex(new THREE.BufferAttribute(idx, 1));
@@ -105,16 +111,29 @@
           var offx = -(x0 + x1) / 2 * ex * k, offz = -(z0 + z1) / 2 * ez * k;   // (cannot translate a normalised Uint16 attribute: offset on the mesh)   // normalised 0..1 box; scaled on the mesh (cannot scale a normalised Uint16 attribute)
           var mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
           mesh.scale.set(ex * k, ey * k * .8, ez * k); mesh.position.set(offx, 0, offz); mesh.frustumCulled = false;
-          city = new THREE.Group(); city.add(mesh); scene.add(city); place(); if (window.__world && window.__world.kick) window.__world.kick();
+          city = new THREE.Group(); city.add(mesh); scene.add(city); html.classList.add('bgm'); place(); if (window.__world && window.__world.kick) window.__world.kick();
         }).catch(function (e) { console.warn('bg model', e); });
       }
+      var lerp = function (a, b, t) { return a + (b - a) * t; };
       function place() {
         var f = Math.min(1, last.z / ZMAX), cx = camera.position.x, cz = camera.position.z;
         camera.position.x = last.x + pcx * 70; camera.position.y = -pcy * 45;
         if (!city) return;
-        var d = 3700 - 900 * f;   // drift forward through the street as you scroll
-        city.position.set(last.x * .4 + pcx * -160, -430 + pcy * 50, cz - d);
-        city.rotation.set(.1 + pcy * .03, -.2 + .5 * f + pcx * .05, 0);   // low street-level view, slight yaw drift
+        var o = window.__fxOrbit || 0, op = typeof window.__orbitP === 'number' ? window.__orbitP : 0;
+        // street pose (flying through) <-> orbit pose (whole city turning like a diorama, driven by the first scroll stretch)
+        var d = lerp(3700 - 900 * f, 3300, o), s = lerp(1, .3, o);
+        city.scale.setScalar(s);
+        city.position.set(lerp(last.x * .4 + pcx * -160, 0, o), lerp(-430 + pcy * 50, 80, o), cz - d);
+        city.rotation.set(lerp(.1 + pcy * .03, .95, o), lerp(-.2 + .5 * f + pcx * .05, -.6 + op * Math.PI, o), 0);
+        if (world) { var ov = o.toFixed(2); if (ov !== place.ov) { place.ov = ov; world.style.setProperty('--orb', ov); } }
+        if (cmix) {                                                                   // Existing / With greening cross-fade
+          var sc = typeof window.__orbitScene === 'number' ? window.__orbitScene : 1;
+          if (Math.abs(sc - cmix.cur) > .004) {
+            cmix.cur = sc; var arr = city.children[0].geometry.attributes.color, A = cmix.a, B = cmix.b, V = arr.array, m = V.length;
+            for (var q = 0; q < m; q++) V[q] = B[q] + (A[q] - B[q]) * sc;
+            arr.needsUpdate = true;
+          }
+        }
       }
       function frameNow() { camera.position.z = P - last.z; place(); renderer.render(scene, camera); }
       var pq = 0;

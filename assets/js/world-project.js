@@ -18,7 +18,7 @@
     function add(node, o) {
       o = o || {}; node.classList.add('pstn');
       if (o.id && !node.id) node.id = o.id;
-      var st = { id: o.id || node.id || ('s' + plan.length), node: node, z: z, x: o.full ? 0 : ((side++ % 2) ? 110 : -110), dolly: o.dolly == null ? 1 : o.dolly, hold: o.hold == null ? .6 : o.hold, type: o.full ? 'full' : 'card', nav: o.nav, drive: o.drive };
+      var st = { id: o.id || node.id || ('s' + plan.length), node: node, z: z, x: o.full ? 0 : ((side++ % 2) ? 110 : -110), dolly: o.dolly == null ? 1 : o.dolly, hold: o.hold == null ? .6 : o.hold, type: o.full ? 'full' : 'card', nav: o.nav, drive: o.drive, keepFx: o.keepFx };
       plan.push(st); z += o.gap || 1150; return st;
     }
     var meas = el('section', 'pstn w-card'); meas.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;max-height:none';
@@ -73,7 +73,7 @@
     var heroFig = $('figure.cs-hero-img', sec['hero-text']), heroWrap = $('.cs-wrap', sec['hero-text']);
 
     // 1. the 3D city, turned by scrolling
-    var orbit = add(sec.orbit, { id: 'orbit', full: true, dolly: 0, hold: 3, nav: 'Model', gap: 1500, drive: function (p) { window.__orbitP = p; } });
+    var orbit = add(sec.orbit, { id: 'orbit', full: true, dolly: 0, hold: 3, nav: 'Model', keepFx: true, gap: 1500, drive: function (p) { window.__orbitP = p; } });
     // 2. overview, hero picture, objectives, results, contents, video
     var ov = fit(station([heroWrap])); add(ov, { id: 'overview', nav: 'Overview', hold: .9 });
     var fig = fit(station([heroFig])); add(fig, { id: 'overview-img' });

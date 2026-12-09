@@ -1029,7 +1029,7 @@
 
   // ---- frame ----
   function draw(now) {
-    if (!ready) return;
+    if (!ready || window.__bgModel && document.documentElement.classList.contains('bgm')) return;   // the three.js model draws the orbit city instead
     if (!W || !H) layout();
     now = now || performance.now();
     cyaw = Math.cos(camYaw);
@@ -1083,6 +1083,7 @@
     var ease = 1 - Math.exp(-dt / 140);
     scene += (sceneTarget - scene) * ease;
     if (Math.abs(sceneTarget - scene) < 0.002) scene = sceneTarget;
+    window.__orbitScene = scene;
 
     if (scrollMode) { orbitStep(dt); return; }
 

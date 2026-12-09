@@ -35,3 +35,8 @@ html.w3d .pstn::before{display:none}
 html.w3d .pstn:not(.w-full):not(.u-foot)::after{content:"";position:absolute;left:0;right:0;top:0;height:min(72%,330px);background:url(../img/vine-hang.svg) left -16px top/auto 100% no-repeat,url(../img/vine-hang-r.svg) right -16px top/auto 100% no-repeat;pointer-events:none;z-index:2}
 html.w3d .pstn.on:not(.w-full):not(.u-foot)::after{animation:vgrow 1.4s cubic-bezier(.3,.6,.3,1) both}
 @keyframes vgrow{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+
+/* orbit station: the three.js model shows through the transparent panel on a paper backdrop */
+html.bgm.w3d .orbit,html.bgm.w3d .orbit .orbit-track,html.bgm.w3d .orbit .orbit-stage{background:none!important;box-shadow:none!important}
+html.bgm.w3d #cityCanvas{visibility:hidden}
+html.paper.w3d #world::before{display:block;content:"";position:absolute;inset:0;opacity:var(--orb,0);pointer-events:none;background:radial-gradient(100% 90% at 50% 45%,#f7f0de 0,#eadfc2 100%);background-image:radial-gradient(100% 90% at 50% 45%,#f7f0de 0,#eadfc2 100%)}

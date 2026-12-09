@@ -136,14 +136,14 @@
       var covered = false;
       for (var i = 0; i < PLAN.length; i++) {
         var p = PLAN[i], rel = p.z - c.z, n = p.node;
-        if (rel > 2400 || rel < -650) { if (p.on) { n.classList.remove('on'); p.on = false; n.style.opacity = ''; } if (p.id === 'journey' && window.__journey) window.__journey.drive(0, false); continue; }
+        if (rel > 2400 || rel < -650) { if (p.keepFx) window.__fxOrbit = 0; if (p.on) { n.classList.remove('on'); p.on = false; n.style.opacity = ''; } if (p.id === 'journey' && window.__journey) window.__journey.drive(0, false); continue; }
         if (!p.on) { n.classList.add('on'); p.on = true; }
         var far = ease(clamp((2400 - rel) / 1000, 0, 1)), out = rel < 0 ? ease(clamp((rel + 650) / 650, 0, 1)) : 1, al = far * out;
         var ry = rel > 0 ? (p.x > 0 ? -1 : 1) * ease(clamp(rel / 2400, 0, 1)) * 26 : 0, ax = (p.x - c.x);
         var tf = 'translate(-50%,-50%) translate3d(' + ax.toFixed(1) + 'px,0,' + (-rel).toFixed(1) + 'px) rotateY(' + ry.toFixed(2) + 'deg)';
         if (tf !== p.tf) { p.tf = tf; n.style.transform = tf; }
         var op = al.toFixed(2); if (op !== p.op) { p.op = op; n.style.opacity = op; }
-        if (p.type === 'full' && al > .97 && Math.abs(rel) < 40) covered = true;
+        if (p.keepFx) window.__fxOrbit = al; else if (p.type === 'full' && al > .97 && Math.abs(rel) < 40) covered = true;
         var dr = al > .85 && Math.abs(rel) < 500; if (dr !== p.dr) { p.dr = dr; n.classList.toggle('draw', dr); }
         var pe = al > .92 && Math.abs(rel) < 260 ? 'auto' : 'none'; if (pe !== p.pe) { p.pe = pe; n.style.pointerEvents = pe; }
         if (p.id === 'journey' && window.__journey) window.__journey.drive(clamp((sCur - p.s1) / p.hold, 0, 1), al > .05 && rel < 2300);
