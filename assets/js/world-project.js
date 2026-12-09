@@ -96,7 +96,7 @@
     });
     // 6. closing
     if (dark) fit(dark, true); if (dark) add(dark, { id: 'next', hold: .5 });
-    add(foot, { id: 'contact', full: true, nav: 'Contact', hold: .8 });
+    if (foot) add(foot, { id: 'contact', full: true, nav: 'Contact', hold: .8 });
 
     meas.remove();
     // the sections that were emptied or re-homed are hidden with main by world.js
