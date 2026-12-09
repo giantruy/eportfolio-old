@@ -1029,7 +1029,7 @@
 
   // ---- frame ----
   function draw(now) {
-    if (!ready || window.__bgModel && document.documentElement.classList.contains('bgm')) return;   // the three.js model draws the orbit city instead
+    if (!ready || window.__bgModel) return;   // the three.js model is the orbit city; the old canvas only draws on the plain (no-3D) page
     if (!W || !H) layout();
     now = now || performance.now();
     cyaw = Math.cos(camYaw);
