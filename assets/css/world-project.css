@@ -1,0 +1,31 @@
+/* Project page in the 3D world (html.w3d only). Cards are measured/packed by world-project.js. */
+html.w3d .pstn{width:min(1120px,90vw);margin:0}
+html.w3d .pstn:not(.w-full){padding:clamp(1.1rem,2.6vh,1.8rem) clamp(1.4rem,2.6vw,2.6rem)!important}
+html.w3d .pstn .wrap,html.w3d .pstn .cs-wrap{max-width:none;width:100%;padding:0;margin:0}
+html.w3d .pstn .sec-head{margin-bottom:1rem}
+html.w3d .pstn .rv{opacity:1;transform:none}
+html.w3d .pstn .hs-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.2rem}
+html.w3d .pstn .hs-card{width:auto;min-width:0;max-width:none;flex:none;margin:0}
+html.w3d .pstn .hs-lead{width:auto;max-width:62ch;flex:none}
+html.w3d .pstn .video{max-width:100%}
+html.w3d .pstn .toc{position:static}
+html.w3d .pstn.cs-split.on{display:grid}
+html.w3d .orbit.w-full{padding:0!important;width:100vw;height:100vh}
+html.w3d .orbit.w-full .orbit-track,html.w3d .orbit.is-live .orbit-track{height:100%}
+html.w3d .orbit.w-full .orbit-stage,html.w3d .orbit.is-live .orbit-stage{position:relative;top:0;height:100%}
+html.w3d .orbit .orbit-next{display:none}
+html.w3d .pstn::before{display:none}
+html.w3d .pstn .hs-lead{width:100%;max-width:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:.2rem 2rem;align-items:end}
+html.w3d .pstn .hs-lead .eyebrow{grid-column:1/-1;margin:0}
+html.w3d .pstn .hs-lead h2{grid-column:1;margin:0}
+html.w3d .pstn .hs-lead .lede{grid-column:2;margin:0;max-width:none}
+html.w3d .pstn h2{font-size:clamp(1.9rem,3.4vw,3rem);line-height:1}
+html.w3d .pstn .cs-title{font-size:clamp(3rem,7vw,5.6rem);margin:.4rem 0 .6rem}
+html.w3d .pstn .cs-meta{margin-top:1rem;gap:1rem 1.4rem}
+html.w3d .pstn .cs-split h2{font-size:clamp(1.9rem,3.4vw,3rem)}
+html.w3d .pstn .iw-pin{height:min(46vh,430px);margin:0;position:relative}
+html.w3d .pstn .iwall{position:relative;top:0;height:100%}
+/* project page: the Blender model is the backdrop, no blueprint grid / 2D scribble canvas */
+html.paper.w3d #world::before{display:none}
+html.paper.w3d #world{background:radial-gradient(110% 90% at 50% 40%,#f3efd9 0,#dfe3c4 55%,#c5d3a6 100%)}
+html.w3d #fx{display:none}
