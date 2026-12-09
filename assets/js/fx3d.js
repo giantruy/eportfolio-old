@@ -84,24 +84,31 @@
           var m = res[0], buf = res[1], n = m.verts;
           var pos = new Uint16Array(buf, 0, n * 3), cl = new Uint8Array(buf, n * 6, n);
           var ioff = n * 6 + n + m.pad, idx = m.wide ? new Uint32Array(buf, ioff, m.tris * 3) : new Uint16Array(buf, ioff, m.tris * 3);
-          var ex = m.max[0] - m.min[0], ey = m.max[1] - m.min[1], ez = m.max[2] - m.min[2], k = 3600 / Math.max(ex, ez);
+          var ex = m.max[0] - m.min[0], ey = m.max[1] - m.min[1], ez = m.max[2] - m.min[2], k = 5400 / Math.max(ex, ez);
           var PAL = [[.86, .82, .70], [.34, .62, .26], [.72, .58, .40], [.30, .36, .30]], colA = new Float32Array(n * 3);
           for (var v = 0; v < n; v++) { var c = PAL[cl[v]] || PAL[0], h = .78 + .3 * pos[v * 3 + 1] / 65535; colA[v * 3] = c[0] * h; colA[v * 3 + 1] = c[1] * h; colA[v * 3 + 2] = c[2] * h; }
           var g = new THREE.BufferGeometry();
           g.setAttribute('position', new THREE.BufferAttribute(pos, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(colA, 3));
           g.setIndex(new THREE.BufferAttribute(idx, 1));
-          g.translate(-.5, 0, -.5);   // normalised 0..1 box; scaled on the mesh (cannot scale a normalised Uint16 attribute)
-          city = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false, transparent: false, opacity: 1 }));
-          city.scale.set(ex * k, ey * k, ez * k); city.frustumCulled = false; scene.add(city); place(); if (window.__world && window.__world.kick) window.__world.kick();
+          // most of the OBJ's bounding box is empty ground: centre and size on the middle 98% of the vertices instead
+          var xs = new Float32Array(n), zs = new Float32Array(n);
+          for (var q = 0; q < n; q++) { xs[q] = pos[q * 3] / 65535; zs[q] = pos[q * 3 + 2] / 65535; }
+          xs.sort(); zs.sort();
+          var x0 = xs[Math.floor(n * .01)], x1 = xs[Math.floor(n * .99)], z0 = zs[Math.floor(n * .01)], z1 = zs[Math.floor(n * .99)];
+          k = 3800 / Math.max((x1 - x0) * ex, (z1 - z0) * ez);
+          var offx = -(x0 + x1) / 2 * ex * k, offz = -(z0 + z1) / 2 * ez * k;   // (cannot translate a normalised Uint16 attribute: offset on the mesh)   // normalised 0..1 box; scaled on the mesh (cannot scale a normalised Uint16 attribute)
+          var mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false }));
+          mesh.scale.set(ex * k, ey * k * .3, ez * k); mesh.position.set(offx, 0, offz); mesh.frustumCulled = false;
+          city = new THREE.Group(); city.add(mesh); scene.add(city); place(); if (window.__world && window.__world.kick) window.__world.kick();
         }).catch(function (e) { console.warn('bg model', e); });
       }
       function place() {
         var f = Math.min(1, last.z / ZMAX), cx = camera.position.x, cz = camera.position.z;
         camera.position.x = last.x + pcx * 70; camera.position.y = -pcy * 45;
         if (!city) return;
-        var d = CITY_D - 300 * f;
-        city.position.set(last.x * .6 - 700 + pcx * -90, 260 - 60 * f + pcy * 60, cz - d);
-        city.rotation.set(1.0 - .15 * f, -.55 + 1.0 * f + pcx * .06, 0);
+        var d = 3900 - 250 * f;
+        city.position.set(last.x * .5 + pcx * -140, pcy * 100, cz - d);
+        city.rotation.set(Math.PI / 2 + pcy * .05, -.35 + .9 * f, pcx * .04);   // straight top-down; scroll spins it on the map
       }
       function frameNow() { camera.position.z = P - last.z; place(); renderer.render(scene, camera); }
       var pq = 0;
