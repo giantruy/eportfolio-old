@@ -101,7 +101,7 @@
           for (var q = 0; q < n; q++) { xs[q] = pos[q * 3] / 65535; zs[q] = pos[q * 3 + 2] / 65535; }
           xs.sort(); zs.sort();
           var x0 = xs[Math.floor(n * .01)], x1 = xs[Math.floor(n * .99)], z0 = zs[Math.floor(n * .01)], z1 = zs[Math.floor(n * .99)];
-          k = 3800 / Math.max((x1 - x0) * ex, (z1 - z0) * ez);
+          k = 7000 / Math.max((x1 - x0) * ex, (z1 - z0) * ez);
           var offx = -(x0 + x1) / 2 * ex * k, offz = -(z0 + z1) / 2 * ez * k;   // (cannot translate a normalised Uint16 attribute: offset on the mesh)   // normalised 0..1 box; scaled on the mesh (cannot scale a normalised Uint16 attribute)
           var mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, fog: false }));
           mesh.scale.set(ex * k, ey * k * .3, ez * k); mesh.position.set(offx, 0, offz); mesh.frustumCulled = false;
