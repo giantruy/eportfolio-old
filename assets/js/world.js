@@ -25,12 +25,14 @@
       { id: 'p3',       el: '#projects .pcard:nth-of-type(3)', z: 10400, x: -220, dolly: 1, hold: .75, type: 'card' },
       { id: 'p4',       el: '#projects .pcard:nth-of-type(4)', z: 11600, x: 220,  dolly: 1, hold: .75, type: 'card' },
       { id: 'p5',       el: '#projects .pcard:nth-of-type(5)', z: 12800, x: -220, dolly: 1, hold: .75, type: 'card' },
-      { id: 'experience', el: '#experience [data-x=a]', z: 14400, x: -200, dolly: 1.2, hold: .9, type: 'card', nav: 'Experience' },
-      { id: 'x2',       el: '#experience [data-x=b]', z: 15600, x: 200,  dolly: 1, hold: .8, type: 'card' },
-      { id: 'x3',       el: '#experience [data-x=c]', z: 16800, x: -120, dolly: 1, hold: .7, type: 'card' },
-      { id: 'ambitions', el: '#ambitions',           z: 18200, x: 0,    dolly: 1.1, hold: .8, type: 'card', nav: 'Next' },
-      { id: 'beyond',   el: '#beyond',               z: 19600, x: 0,    dolly: 1,   hold: .8, type: 'card' },
-      { id: 'contact',  el: '.u-foot',               z: 21200, x: 0,    dolly: 1.1, hold: .8, type: 'full', nav: 'Contact' }
+      { id: 'p6',       el: '#projects .pcard:nth-of-type(6)', z: 14000, x: 220,  dolly: 1, hold: .75, type: 'card' },
+      { id: 'p7',       el: '#projects .pcard:nth-of-type(7)', z: 15200, x: -220, dolly: 1, hold: .75, type: 'card' },
+      { id: 'experience', el: '#experience [data-x=a]', z: 16800, x: -200, dolly: 1.2, hold: .9, type: 'card', nav: 'Experience' },
+      { id: 'x2',       el: '#experience [data-x=b]', z: 18000, x: 200,  dolly: 1, hold: .8, type: 'card' },
+      { id: 'x3',       el: '#experience [data-x=c]', z: 19200, x: -120, dolly: 1, hold: .7, type: 'card' },
+      { id: 'ambitions', el: '#ambitions',           z: 20600, x: 0,    dolly: 1.1, hold: .8, type: 'card', nav: 'Next' },
+      { id: 'beyond',   el: '#beyond',               z: 22000, x: 0,    dolly: 1,   hold: .8, type: 'card' },
+      { id: 'contact',  el: '.u-foot',               z: 23600, x: 0,    dolly: 1.1, hold: .8, type: 'full', nav: 'Contact' }
     ];
     var ZMAX = PLAN[PLAN.length - 1].z + 1500; window.__worldZmax = ZMAX;
 
