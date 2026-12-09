@@ -111,7 +111,7 @@
           var offx = -(x0 + x1) / 2 * ex * k, offz = -(z0 + z1) / 2 * ez * k;   // (cannot translate a normalised Uint16 attribute: offset on the mesh)   // normalised 0..1 box; scaled on the mesh (cannot scale a normalised Uint16 attribute)
           var mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
           mesh.scale.set(ex * k, ey * k * .8, ez * k); mesh.position.set(offx, 0, offz); mesh.frustumCulled = false;
-          cityMesh = mesh; cityOff = { x: offx, z: offz, sx: -.5657 * ex * k, sz: -.5985 * ez * k };   // sx/sz: an open spot beside the park to stand on in the orbit
+          cityMesh = mesh; cityOff = { x: offx, z: offz, sx: -.5944 * ex * k, sz: -.6834 * ez * k };   // sx/sz: an open street spot just south of the green mall to stand on in the orbit
           city = new THREE.Group(); city.add(mesh); scene.add(city); html.classList.add('bgm'); place(); if (window.__world && window.__world.kick) window.__world.kick();
         }).catch(function (e) { console.warn('bg model', e); });
       }
@@ -124,9 +124,9 @@
         // street pose (flying through) <-> orbit pose (camera stands inside the city and turns on the spot, driven by the first scroll stretch)
         var d = lerp(3700 - 900 * f, 0, o);
         city.scale.setScalar(1);
-        city.position.set(lerp(last.x * .4 + pcx * -160, pcx * -40, o), lerp(-430 + pcy * 50, -285, o), cz - d);
+        city.position.set(lerp(last.x * .4 + pcx * -160, pcx * -40, o), lerp(-430 + pcy * 50, -240, o), cz - d);
         cityMesh.position.set(lerp(cityOff.x, cityOff.sx, o), 0, lerp(cityOff.z, cityOff.sz, o));
-        city.rotation.set(lerp(.1 + pcy * .03, .05 + pcy * .02, o), lerp(-.2 + .5 * f + pcx * .05, 1.21 + op * Math.PI, o), 0);   // orbit starts facing the park
+        city.rotation.set(lerp(.1 + pcy * .03, .05 + pcy * .02, o), lerp(-.2 + .5 * f + pcx * .05, .76 + op * Math.PI, o), 0);   // orbit starts facing the mall
         var nr = Math.round(lerp(500, 90, o) / 10) * 10; if (nr !== camera.near) { camera.near = nr; camera.updateProjectionMatrix(); }
         if (cmix) {                                                                   // Existing / With greening cross-fade
           var sc = typeof window.__orbitScene === 'number' ? window.__orbitScene : 1;
