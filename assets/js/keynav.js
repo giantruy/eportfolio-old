@@ -41,7 +41,29 @@
     })(t0);
   }
   function stop() { if (anim) { cancelAnimationFrame(anim); anim = null; target = null; } }
-  ['wheel', 'touchstart', 'mousedown'].forEach(function (ev) { addEventListener(ev, stop, { passive: true }); });
+  ['touchstart', 'mousedown'].forEach(function (ev) { addEventListener(ev, function () { stop(); wstop(); }, { passive: true }); });
+
+  /* Mouse wheel: eased, so a notch glides instead of jumping (project and index pages). */
+  var wgoal = 0, wraf = null;
+  function wstop() { if (wraf) { cancelAnimationFrame(wraf); wraf = null; } }
+  function wloop() {
+    var d = wgoal - scrollY;
+    if (Math.abs(d) < .5) { scrollTo({ top: wgoal, behavior: 'instant' }); wraf = null; return; }
+    scrollTo({ top: scrollY + d * .14, behavior: 'instant' });
+    wraf = requestAnimationFrame(wloop);
+  }
+  if (/(project|index)(\.html)?$|\/$/.test(location.pathname) && !reduce) {
+    addEventListener('wheel', function (e) {
+      if (e.ctrlKey || e.defaultPrevented) return;                      // pinch-zoom / handled elsewhere
+      var t = e.target;
+      if (t && t.closest && t.closest('textarea,select,[data-wheel],.hs-track,.lens-stage')) return;
+      e.preventDefault(); stop();
+      var dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+      if (!wraf) wgoal = scrollY;
+      wgoal = Math.max(0, Math.min(maxScroll(), wgoal + Math.max(-480, Math.min(480, dy))));
+      if (!wraf) wraf = requestAnimationFrame(wloop);
+    }, { passive: false });
+  }
 
   addEventListener('keydown', function (e) {
     var dir = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
@@ -53,6 +75,6 @@
     if (dir > 0) { for (i = 0; i < s.length; i++) if (s[i] > cur + 12) { to = s[i]; break; } }
     else { for (i = s.length - 1; i >= 0; i--) if (s[i] < cur - 12) { to = s[i]; break; } }
     if (to === null) return;
-    e.preventDefault(); glide(to);
+    e.preventDefault(); wstop(); glide(to);
   });
 })();
