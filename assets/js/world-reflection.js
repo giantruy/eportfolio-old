@@ -50,7 +50,7 @@
     var nodes = [];
     tail.forEach(function (s) { var w = $('.wrap', s) || s; [].slice.call(w.children).forEach(function (n) { nodes.push(n); }); });
     add(fit(station(nodes)), { id: 'feedback', nav: 'Feedback', hold: .7 });
-    add(foot, { id: 'contact', full: true, nav: 'Contact', hold: .8 });
+    if (foot) add(foot, { id: 'contact', full: true, nav: 'Contact', hold: .8 });
 
     meas.remove();
     return plan;
