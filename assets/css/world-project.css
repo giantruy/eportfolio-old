@@ -40,3 +40,9 @@ html.w3d .pstn.on:not(.w-full):not(.u-foot)::after{animation:vgrow 1.4s cubic-be
 html.w3d .orbit,html.w3d .orbit .orbit-track,html.w3d .orbit .orbit-stage{background:none!important;box-shadow:none!important}
 html.w3d #cityCanvas{display:none}
 html.paper.w3d #world::before{display:block;content:"";position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(100% 90% at 50% 45%,#f7f0de 0,#eadfc2 100%);background-image:radial-gradient(100% 90% at 50% 45%,#f7f0de 0,#eadfc2 100%)}
+
+/* reflection page: one wide card per station */
+html.w3d .pstn .hs-row.one{grid-template-columns:minmax(0,1fr)}
+html.w3d .pstn .hs-row.one .hs-card h3{font-size:clamp(1.6rem,2.6vw,2.2rem)}
+html.w3d .pstn .hs-row.one .hs-card ul{font-size:1.06rem;line-height:1.55}
+html.w3d .pstn .hs-row.one .hs-card li{margin-bottom:.7rem}

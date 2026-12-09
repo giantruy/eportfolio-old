@@ -52,7 +52,7 @@
     scrollTo({ top: scrollY + d * .14, behavior: 'instant' });
     wraf = requestAnimationFrame(wloop);
   }
-  if (/(project|index)(\.html)?$|\/$/.test(location.pathname) && !reduce) {
+  if (/(project|index|reflection)(\.html)?$|\/$/.test(location.pathname) && !reduce) {
     addEventListener('wheel', function (e) {
       if (e.ctrlKey || e.defaultPrevented) return;                      // pinch-zoom / handled elsewhere
       var t = e.target;
