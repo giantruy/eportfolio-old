@@ -217,7 +217,7 @@
 
   var PLANE = [[0,-12],[2,-4],[11,2],[11,4.5],[2,2.2],[1.6,8],[5,10.5],[5,12],[0,10.7],[-5,12],[-5,10.5],[-1.6,8],[-2,2.2],[-11,4.5],[-11,2],[-2,-4]];
   function drawPlane(P, e, sc) {
-    var p = pathPt(P, e), q = pathPt(P, Math.min(1, e + .006)), p0 = pathPt(P, Math.max(0, e - .006));
+    var p = pathPt(P, e), q = pathPt(P, Math.min(1, e + .02)), p0 = pathPt(P, Math.max(0, e - .02));
     var X = sx(p.x), Y = sy(p.y), ang = Math.atan2(sy(q.y) - sy(p0.y), sx(q.x) - sx(p0.x)) + Math.PI / 2;
     ctx.save(); ctx.translate(X, Y); ctx.rotate(ang); ctx.scale(sc, sc);
     ctx.shadowColor = 'rgba(180,85,58,.45)'; ctx.shadowBlur = 8;
@@ -291,7 +291,10 @@
     raf = requestAnimationFrame(frame);
     var dt = Math.min(100, now - (lastT || now)); lastT = now;
     var Tt, d, moving;
-    if (driven) { Tt = extP * TOTAL; d = Tt - Tc; moving = Math.abs(d) > .0005; Tc = Tt; }
+    if (driven) {   // ease toward the scroll-driven time so wheel notches and key presses glide instead of stepping
+      Tt = extP * TOTAL; d = Tt - Tc; moving = Math.abs(d) > .0005;
+      if (moving) Tc += d * (1 - Math.exp(-dt / 150)); else Tc = Tt;
+    }
     else {
       var r = root.getBoundingClientRect(), span = Math.max(1, root.offsetHeight - innerHeight);
       Tt = clamp(-r.top / span, 0, 1) * TOTAL; d = Tt - Tc; moving = Math.abs(d) > .0005;
