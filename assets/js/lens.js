@@ -106,7 +106,7 @@
     var t=0,vis=false;
     if('IntersectionObserver' in window)new IntersectionObserver(function(en){vis=en[0].isIntersecting}).observe(st);else vis=true;
     (function f(){if(vis&&auto&&!full){t+=.011;pos.x=.5+.3*Math.sin(t);pos.y=.5+.16*Math.sin(t*1.7);place();requestAnimationFrame(f)}else setTimeout(function(){requestAnimationFrame(f)},200)})();
-    size();place();pick(0);
+    size();place();pick(3);
   }
   // chapter rail + progress
   var ch=[['journey','Evolution'],['problem','Problem'],['selection','Ideas'],['p1','Prototype 1'],['p2','Prototype 2'],['p3','Prototype 3'],['results','Results'],['role','My role']],
