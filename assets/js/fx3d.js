@@ -111,7 +111,13 @@
           var offx = -(x0 + x1) / 2 * ex * k, offz = -(z0 + z1) / 2 * ez * k;   // (cannot translate a normalised Uint16 attribute: offset on the mesh)   // normalised 0..1 box; scaled on the mesh (cannot scale a normalised Uint16 attribute)
           var mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
           mesh.scale.set(ex * k, ey * k * .8, ez * k); mesh.position.set(offx, 0, offz); mesh.frustumCulled = false;
-          cityMesh = mesh; cityOff = { x: offx, z: offz, sx: -.5944 * ex * k, sz: -.6834 * ez * k };   // sx/sz: an open street spot just south of the green mall to stand on in the orbit
+          // the road is a texture in the Blender file, not geometry: lay a flat strip along the avenue (in the mesh's normalised 0..1 space)
+          function strip(w, col, dy) {
+            var r = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ color: col, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+            r.rotation.x = -Math.PI / 2; r.scale.set(w / 730.46, 1, 1); r.position.set(.7020, .1058 + dy, .5); r.frustumCulled = false; mesh.add(r);
+          }
+          strip(9, 0x3b3f43, .002); strip(.5, 0xe6e3d2, .003);
+          cityMesh = mesh; cityOff = { x: offx, z: offz, sx: -.7020 * ex * k, sz: -.5931 * ez * k };   // sx/sz: the middle of the street between the green mall and the bus stop to stand on in the orbit
           city = new THREE.Group(); city.add(mesh); scene.add(city); html.classList.add('bgm'); place(); if (window.__world && window.__world.kick) window.__world.kick();
         }).catch(function (e) { console.warn('bg model', e); });
       }
@@ -124,9 +130,9 @@
         // street pose (flying through) <-> orbit pose (camera stands inside the city and turns on the spot, driven by the first scroll stretch)
         var d = lerp(3700 - 900 * f, 0, o);
         city.scale.setScalar(1);
-        city.position.set(lerp(last.x * .4 + pcx * -160, pcx * -40, o), lerp(-430 + pcy * 50, -240, o), cz - d);
+        city.position.set(lerp(last.x * .4 + pcx * -160, pcx * -40, o), lerp(-430 + pcy * 50, -170, o), cz - d);
         cityMesh.position.set(lerp(cityOff.x, cityOff.sx, o), 0, lerp(cityOff.z, cityOff.sz, o));
-        city.rotation.set(lerp(.1 + pcy * .03, .05 + pcy * .02, o), lerp(-.2 + .5 * f + pcx * .05, .76 + op * Math.PI, o), 0);   // orbit starts facing the mall
+        city.rotation.set(lerp(.1 + pcy * .03, .05 + pcy * .02, o), lerp(-.2 + .5 * f + pcx * .05, 3.14 + op * Math.PI * -1, o), 0);   // orbit starts facing the mall
         var nr = Math.round(lerp(500, 90, o) / 10) * 10; if (nr !== camera.near) { camera.near = nr; camera.updateProjectionMatrix(); }
         if (cmix) {                                                                   // Existing / With greening cross-fade
           var sc = typeof window.__orbitScene === 'number' ? window.__orbitScene : 1;
